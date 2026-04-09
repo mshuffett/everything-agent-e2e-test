@@ -1,0 +1,102 @@
+groups:
+  - name: dispatch-pipeline-alerts
+    rules:
+      # High error rate
+      - alert: HighErrorRate
+        expr: rate(errors_total[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is {{ $value }} errors/second over the last 5 minutes"
+
+      # High latency
+      - alert: HighLatency
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High request latency"
+          description: "95th percentile latency is {{ $value }}s"
+
+      # Service down
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Dispatch Pipeline service is down"
+          description: "Service has been down for more than 1 minute"
+
+      # High authentication failures
+      - alert: HighAuthFailures
+        expr: rate(auth_failures_total[5m]) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High authentication failure rate"
+          description: "Auth failures: {{ $value }}/second. Possible brute force attack."
+
+      # Dispatch failures
+      - alert: DispatchFailureRate
+        expr: rate(dispatch_operations_total{status="error"}[10m]) / rate(dispatch_operations_total[10m]) > 0.1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High dispatch failure rate"
+          description: "{{ $value | humanizePercentage }} of dispatches are failing"
+
+      # Ingestion backlog
+      - alert: IngestionBacklog
+        expr: rate(ingestion_operations_total[5m]) < 0.01 and rate(http_requests_total{route="/api/ingest"}[5m]) > 0.1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Ingestion processing may be backed up"
+          description: "Ingestion requests are being received but processing rate is low"
+
+      # Memory usage
+      - alert: HighMemoryUsage
+        expr: process_resident_memory_bytes / 1024 / 1024 > 512
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage"
+          description: "Process is using {{ $value }}MB of memory"
+
+      # PII detection spike
+      - alert: PIIDetectionSpike
+        expr: rate(pii_detected_total[5m]) > 1
+        for: 5m
+        labels:
+          severity: info
+        annotations:
+          summary: "High PII detection rate"
+          description: "PII detection rate: {{ $value }}/second. Review data sources."
+
+      # Email delivery issues
+      - alert: EmailDeliveryFailures
+        expr: rate(emails_sent_total{status="error"}[10m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Email delivery failures detected"
+          description: "Email failure rate: {{ $value }}/second"
+
+      # Health check failures
+      - alert: HealthCheckDegraded
+        expr: probe_success == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Health check failing"
+          description: "Health probe has been failing for 2 minutes"

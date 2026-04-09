@@ -1,0 +1,41 @@
+{
+  "name": "dispatch-pipeline-mvp",
+  "version": "1.0.0",
+  "description": "Production-ready ingestion-to-dispatch pipeline MVP",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "test": "jest --coverage",
+    "test:unit": "jest tests/unit --coverage",
+    "test:integration": "jest tests/integration --coverage",
+    "test:e2e": "jest tests/e2e --coverage",
+    "lint": "eslint src tests",
+    "security:audit": "npm audit && node scripts/security-check.js",
+    "metrics:check": "node scripts/metrics-check.js",
+    "health:check": "node scripts/health-check.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "helmet": "^7.1.0",
+    "cors": "^2.8.5",
+    "express-rate-limit": "^7.1.5",
+    "winston": "^3.11.0",
+    "prom-client": "^15.1.0",
+    "uuid": "^9.0.1",
+    "joi": "^17.11.0",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^6.9.7",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^6.3.3",
+    "nodemon": "^3.0.2",
+    "eslint": "^8.55.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

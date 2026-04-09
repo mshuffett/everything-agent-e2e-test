@@ -1,0 +1,169 @@
+{
+  "dashboard": {
+    "title": "Dispatch Pipeline Dashboard",
+    "uid": "dispatch-pipeline-mvp",
+    "tags": ["dispatch", "pipeline", "mvp"],
+    "timezone": "browser",
+    "refresh": "30s",
+    "panels": [
+      {
+        "title": "Request Rate",
+        "type": "graph",
+        "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+        "targets": [
+          {
+            "expr": "rate(http_requests_total[5m])",
+            "legendFormat": "{{method}} {{route}} {{status}}"
+          }
+        ]
+      },
+      {
+        "title": "Request Latency (P95)",
+        "type": "graph",
+        "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m]))",
+            "legendFormat": "P95 Latency"
+          },
+          {
+            "expr": "histogram_quantile(0.50, rate(http_request_duration_seconds_bucket[5m]))",
+            "legendFormat": "P50 Latency"
+          }
+        ]
+      },
+      {
+        "title": "Ingestion Operations",
+        "type": "graph",
+        "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 },
+        "targets": [
+          {
+            "expr": "rate(ingestion_operations_total[5m])",
+            "legendFormat": "{{status}}"
+          }
+        ]
+      },
+      {
+        "title": "Dispatch Operations",
+        "type": "graph",
+        "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 },
+        "targets": [
+          {
+            "expr": "rate(dispatch_operations_total[5m])",
+            "legendFormat": "{{status}}"
+          }
+        ]
+      },
+      {
+        "title": "Error Rate",
+        "type": "graph",
+        "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 },
+        "targets": [
+          {
+            "expr": "rate(errors_total[5m])",
+            "legendFormat": "{{type}}"
+          }
+        ]
+      },
+      {
+        "title": "Authentication",
+        "type": "stat",
+        "gridPos": { "h": 4, "w": 6, "x": 0, "y": 16 },
+        "targets": [
+          {
+            "expr": "sum(rate(auth_successes_total[5m]))",
+            "legendFormat": "Success/s"
+          }
+        ]
+      },
+      {
+        "title": "Auth Failures",
+        "type": "stat",
+        "gridPos": { "h": 4, "w": 6, "x": 6, "y": 16 },
+        "targets": [
+          {
+            "expr": "sum(rate(auth_failures_total[5m]))",
+            "legendFormat": "Failures/s"
+          }
+        ]
+      },
+      {
+        "title": "Active Requests",
+        "type": "gauge",
+        "gridPos": { "h": 4, "w": 6, "x": 12, "y": 16 },
+        "targets": [
+          {
+            "expr": "sum(http_active_requests)",
+            "legendFormat": "Active"
+          }
+        ]
+      },
+      {
+        "title": "Memory Usage",
+        "type": "gauge",
+        "gridPos": { "h": 4, "w": 6, "x": 18, "y": 16 },
+        "targets": [
+          {
+            "expr": "process_resident_memory_bytes / 1024 / 1024",
+            "legendFormat": "MB"
+          }
+        ]
+      },
+      {
+        "title": "Dispatch Latency Distribution",
+        "type": "heatmap",
+        "gridPos": { "h": 8, "w": 12, "x": 0, "y": 20 },
+        "targets": [
+          {
+            "expr": "rate(dispatch_latency_milliseconds_bucket[5m])",
+            "legendFormat": "{{le}}"
+          }
+        ]
+      },
+      {
+        "title": "Email Delivery",
+        "type": "graph",
+        "gridPos": { "h": 8, "w": 12, "x": 12, "y": 20 },
+        "targets": [
+          {
+            "expr": "rate(emails_sent_total[5m])",
+            "legendFormat": "{{status}}"
+          }
+        ]
+      },
+      {
+        "title": "PII Detections",
+        "type": "stat",
+        "gridPos": { "h": 4, "w": 8, "x": 0, "y": 28 },
+        "targets": [
+          {
+            "expr": "sum(increase(pii_detected_total[1h]))",
+            "legendFormat": "Last Hour"
+          }
+        ]
+      },
+      {
+        "title": "Validation Errors",
+        "type": "stat",
+        "gridPos": { "h": 4, "w": 8, "x": 8, "y": 28 },
+        "targets": [
+          {
+            "expr": "sum(rate(validation_errors_total[5m]))",
+            "legendFormat": "Errors/s"
+          }
+        ]
+      },
+      {
+        "title": "Records Processed",
+        "type": "stat",
+        "gridPos": { "h": 4, "w": 8, "x": 16, "y": 28 },
+        "targets": [
+          {
+            "expr": "sum(increase(ingestion_records_processed_total[1h]))",
+            "legendFormat": "Last Hour"
+          }
+        ]
+      }
+    ]
+  }
+}
